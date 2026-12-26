@@ -1,13 +1,33 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { accessSync, constants, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 export type Run = (sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 type Driver = { transaction: <T>(work: (run: Run) => Promise<T>) => Promise<T>; script: (sql: string) => Promise<void> };
 
+// نسخة واحدة في العملية كلها: القاعدة المدمجة لا تُفتح مرتين على المجلد نفسه
+const store = globalThis as typeof globalThis & { maedaDb?: Promise<Driver>; maedaSecret?: string; maedaDir?: string };
+
 /** ضعه خارج مجلد النشر كي لا تُمسح البيانات مع كل إصدار. */
-export const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.DATA_DIR || ".data");
+export function dataDir(): string {
+  if (process.env.DATA_DIR) return resolve(/* turbopackIgnore: true */ process.env.DATA_DIR);
+  return (store.maedaDir ??= writable(resolve(/* turbopackIgnore: true */ ".data")));
+}
+/** بعض الاستضافات تجعل مجلد الموقع للقراءة فقط. */
+function writable(dir: string) {
+  try {
+    mkdirSync(dir, { recursive: true });
+    accessSync(dir, constants.W_OK);
+    return dir;
+  } catch {
+    const fallback = join(tmpdir(), `maeda-data-${process.getuid?.() ?? 0}`);
+    mkdirSync(fallback, { recursive: true, mode: 0o700 });
+    console.warn(`مجلد الموقع للقراءة فقط، والبيانات مؤقتة في ${fallback}. اضبط DATA_DIR لحفظها.`);
+    return fallback;
+  }
+}
 
 async function embedded(): Promise<Driver> {
   const { PGlite } = await import("@electric-sql/pglite");
@@ -56,8 +76,6 @@ async function open(): Promise<Driver> {
   return db;
 }
 
-// نسخة واحدة في العملية كلها: القاعدة المدمجة لا تُفتح مرتين على المجلد نفسه
-const store = globalThis as typeof globalThis & { maedaDb?: Promise<Driver>; maedaSecret?: string };
 export function database() {
   store.maedaDb ??= open().catch((error) => { store.maedaDb = undefined; throw error; });
   return store.maedaDb;

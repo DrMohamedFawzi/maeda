@@ -4,6 +4,8 @@ const need = (name: string, value: string | undefined) => {
 };
 export const supabaseUrl = () => need("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
 export const supabaseAnonKey = () => need("NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+// يُستخدم في رموز QR وروابط الدعوات. غيّره بالمتغير NEXT_PUBLIC_APP_URL قبل البناء
+const DEFAULT_URL = process.env.NODE_ENV === "production" ? "https://maeda.msnit-international.com" : "http://localhost:3000";
+export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || DEFAULT_URL).replace(/\/$/, "");
 export const imageUrl = (path: string) => process.env.NEXT_PUBLIC_SUPABASE_URL
   ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/menu-images/${path}` : `/api/local/image/${path}`;
