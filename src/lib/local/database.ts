@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { accessSync, constants, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { accessSync, constants, cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -32,7 +32,10 @@ function writable(dir: string) {
 async function embedded(): Promise<Driver> {
   const { PGlite } = await import("@electric-sql/pglite");
   mkdirSync(dataDir(), { recursive: true });
-  const db = new PGlite(join(dataDir(), "database"));
+  const folder = join(dataDir(), "database");
+  const template = join(/* turbopackIgnore: true */ process.cwd(), ".database-template");
+  if (!existsSync(folder) && existsSync(template)) cpSync(template, folder, { recursive: true });
+  const db = new PGlite(folder);
   await db.waitReady;
   return {
     transaction: (work) => db.transaction((tx) => work(async (sql, params) => (await tx.query<Record<string, unknown>>(sql, params)).rows)) as never,
