@@ -6,7 +6,7 @@ import { Alert, Badge, Button, ButtonLink, cx } from "@/components/ui";
 import { timeIn } from "@/lib/hours";
 import { PAYMENT, REASON } from "@/lib/labels";
 import { money } from "@/lib/money";
-import { browserClient } from "@/lib/supabase/browser";
+import { browserClient, POLL_SECONDS } from "@/lib/supabase/browser";
 import type { OrderStatus, Tracking } from "@/lib/types";
 
 const STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "ready", "completed"];
@@ -30,7 +30,7 @@ export function Tracker({ token, initial }: { token: string; initial: Tracking }
       return data as Tracking;
     },
     // البث الفوري هو الأصل؛ هذا احتياط إن انقطع
-    refetchInterval: (q) => (["completed", "cancelled"].includes(q.state.data?.status ?? "") ? false : 10_000),
+    refetchInterval: (q) => (["completed", "cancelled"].includes(q.state.data?.status ?? "") ? false : POLL_SECONDS * 1000),
   });
   const live = !["completed", "cancelled"].includes(t.status);
   useEffect(() => {

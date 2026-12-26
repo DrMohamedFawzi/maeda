@@ -11,7 +11,7 @@ import { toAppError } from "@/lib/errors";
 import { timeIn } from "@/lib/hours";
 import { PAYMENT, STATUS, TYPE } from "@/lib/labels";
 import { money } from "@/lib/money";
-import { browserClient } from "@/lib/supabase/browser";
+import { browserClient, POLL_SECONDS } from "@/lib/supabase/browser";
 import type { Order, OrderStatus } from "@/lib/types";
 import { ORDER_COLUMNS, rpc, useOrderAction } from "./api";
 import { CancelDialog, PayDialog } from "./order-dialogs";
@@ -55,7 +55,7 @@ export function OrdersBoard({ branch, currency, isManager }: Props) {
 
   return (
     <>
-      <PageHead title="الطلبات" note={<span className="inline-flex items-center gap-2"><span aria-hidden className={cx("size-2 rounded-full", error ? "bg-danger" : "bg-ok")} />{error ? "غير متصل" : live ? "تحديث فوري" : "تحديث كل 8 ثوانٍ"}</span>}>
+      <PageHead title="الطلبات" note={<span className="inline-flex items-center gap-2"><span aria-hidden className={cx("size-2 rounded-full", error ? "bg-danger" : "bg-ok")} />{error ? "غير متصل" : live ? "تحديث فوري" : `تحديث كل ${POLL_SECONDS} ثوانٍ`}</span>}>
         <Button variant="outline" aria-pressed={chime.on} onClick={chime.toggle}>{chime.on ? <Bell size={18} /> : <BellOff size={18} />}{chime.on ? "الصوت يعمل" : "تفعيل الصوت"}</Button>
         <Button variant={accepting ? "outline" : "dark"} busy={saving} onClick={toggleAccepting}>{accepting ? "إيقاف الاستقبال" : "استئناف الاستقبال"}</Button>
         <ButtonLink href={`/dashboard/${branch.id}/orders/new`}><Plus size={18} /> طلب جديد</ButtonLink>

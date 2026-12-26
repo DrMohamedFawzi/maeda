@@ -7,6 +7,7 @@ import { rpc, useOrderAction } from "@/features/board/api";
 import { useBranchChannel } from "@/hooks/use-branch-channel";
 import { useArrival, useChime, useNow, useWakeLock } from "@/hooks/use-device";
 import { timeIn } from "@/lib/hours";
+import { POLL_SECONDS } from "@/lib/supabase/browser";
 import type { KitchenOrder } from "@/lib/types";
 
 const control = "inline-flex min-h-12 items-center gap-2 rounded-sm border border-coal-line px-4 font-medium hover:bg-coal-soft";
@@ -30,7 +31,7 @@ export function KitchenView({ branch, exitHref }: { branch: { id: string; name: 
     <div className="on-dark min-h-dvh bg-coal text-white">
       {error && <p role="alert" className="sticky top-0 z-10 bg-brand px-4 py-3 text-center text-lg font-semibold">غير متصل. نعيد المحاولة تلقائيًا، وقد تصل طلبات لا تظهر هنا.</p>}
       <header className="flex flex-wrap items-center gap-3 border-b border-coal-line px-4 py-3 sm:px-6">
-        <h1 className="me-auto text-xl">المطبخ، {branch.name} <span className="ms-2 text-base font-normal text-white/75">{cooking.length} قيد العمل{live ? "" : "، تحديث كل 8 ثوانٍ"}</span></h1>
+        <h1 className="me-auto text-xl">المطبخ، {branch.name} <span className="ms-2 text-base font-normal text-white/75">{cooking.length} قيد العمل{live ? "" : `، تحديث كل ${POLL_SECONDS} ثوانٍ`}</span></h1>
         <button type="button" aria-pressed={chime.on} onClick={chime.toggle} className={cx(control, !chime.on && "border-amber bg-amber text-ink hover:bg-amber")}>{chime.on ? <Bell size={20} /> : <BellOff size={20} />}{chime.on ? "الصوت يعمل" : "تفعيل الصوت"}</button>
         <button type="button" className={control} onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}><Maximize size={20} /> ملء الشاشة</button>
         <Link href={`/dashboard/${branch.id}/availability`} className={control}>صنف نفد</Link>

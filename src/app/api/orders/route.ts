@@ -1,6 +1,8 @@
 import { createHmac } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { appError, toAppError, type AppError } from "@/lib/errors";
+import { processSecret } from "@/lib/local/database";
+import { sameOrigin } from "@/lib/local/guard";
 import { adminClient } from "@/lib/supabase/server";
 import { fieldErrors, publicOrder } from "@/lib/validators";
 
@@ -11,12 +13,11 @@ const fail = (e: AppError, fields = {}) =>
 /** بصمة لا يمكن عكسها: لا نخزن عنوان IP نفسه. */
 function visitor(request: NextRequest) {
   const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  return createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").update(ip).digest("hex").slice(0, 24);
+  return createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY || processSecret()).update(ip).digest("hex").slice(0, 24);
 }
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin && (!URL.canParse(origin) || new URL(origin).host !== request.headers.get("host"))) return fail(appError("FORBIDDEN"));
+  if (!sameOrigin(request)) return fail(appError("FORBIDDEN"));
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return fail({ code: "TOO_LARGE", status: 413, message: "الطلب كبير جدًا." });
