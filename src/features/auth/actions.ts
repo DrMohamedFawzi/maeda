@@ -43,6 +43,7 @@ export async function signUp(input: unknown, next: string): Promise<Result> {
     options: { data: { full_name: parsed.data.full_name }, emailRedirectTo: `${appUrl()}/auth/callback?next=${encodeURIComponent(safeNext(next))}` },
   });
   if (error?.code === "weak_password") return failed(INVALID, { password: "كلمة مرور ضعيفة أو مسرّبة. اختر غيرها." });
+  if (error?.code === "email_in_use") return failed(INVALID, { email: "هذا البريد مسجل. ادخل بكلمة المرور." });
   // لا نكشف أن البريد مسجل مسبقًا
   if (error && error.code !== "user_already_exists") return failed("تعذر إنشاء الحساب. حاول بعد قليل.");
   if (data?.session) redirect(safeNext(next));
@@ -53,7 +54,8 @@ export async function requestReset(input: unknown): Promise<Result> {
   const parsed = z.object({ email }).safeParse(input);
   if (!parsed.success) return failed(INVALID, fieldErrors(parsed.error));
   if (await throttled("reset", parsed.data.email)) return failed(appError("RATE_LIMITED"));
-  await (await userClient()).auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${appUrl()}/auth/callback?next=/auth/reset-password` });
+  const { error } = await (await userClient()).auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${appUrl()}/auth/callback?next=/auth/reset-password` });
+  if (error?.code === "unavailable") return failed("الاستعادة بالبريد غير مفعّلة على هذا الموقع بعد. تواصل مع المسؤول.");
   return done(undefined);
 }
 

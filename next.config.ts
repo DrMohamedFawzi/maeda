@@ -12,6 +12,7 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["@electric-sql/pglite", "pg"],
   images: {
     remotePatterns: [
       {

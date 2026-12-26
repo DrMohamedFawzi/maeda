@@ -1,7 +1,7 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { browserClient } from "@/lib/supabase/browser";
+import { browserClient, POLL_SECONDS } from "@/lib/supabase/browser";
 
 /**
  * يستمع لقناة الفرع الخاصة. الرسالة لا تحمل بيانات، بل تطلب تحديث الاستعلام.
@@ -23,5 +23,5 @@ export function useBranchChannel(branchId: string, queryKey: string) {
     });
     return () => { stopped = true; if (channel) void supabase.removeChannel(channel); };
   }, [branchId, client, queryKey]);
-  return { live, interval: live ? 30_000 : 8_000 };
+  return { live, interval: live ? 30_000 : POLL_SECONDS * 1000 };
 }
