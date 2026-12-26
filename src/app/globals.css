@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "@fontsource-variable/readex-pro/wght.css";
+
+/* الرموز: لون أساسي واحد، حياديات دافئة، وكهرماني واحد للتنبيه. ألوان الحالات لا تظهر إلا مع نص. */
+@theme {
+  --font-sans: "Readex Pro Variable", "Segoe UI", Tahoma, sans-serif;
+
+  --color-brand: #b91c1c;
+  --color-brand-dark: #991b1b;
+  --color-brand-soft: #fbeae6;
+  --color-coal: #292524;
+  --color-coal-soft: #3b3633;
+  --color-coal-line: #57504c;
+  --color-amber: #f59e0b;
+  --color-amber-ink: #92400e;
+  --color-amber-soft: #fef3d6;
+
+  --color-paper: #fffbf5;
+  --color-surface: #ffffff;
+  --color-sand: #f5f0e8;
+  --color-line: #e7e0d6;
+  --color-line-strong: #8f857a;
+  --color-ink: #1c1917;
+  --color-ink-soft: #57534e;
+
+  --color-ok: #15803d;
+  --color-ok-soft: #e7f4ea;
+  --color-busy: #1d4ed8;
+  --color-busy-soft: #e8eefc;
+  --color-danger: #b91c1c;
+
+  --text-display: clamp(2.25rem, 1.4rem + 3.8vw, 4rem);
+  --text-title: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@layer base {
+  html { font-family: var(--font-sans); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-paper); color: var(--color-ink); line-height: 1.65; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { line-height: 1.3; font-weight: 650; text-wrap: balance; }
+  button:not(:disabled), [role="button"], summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: var(--color-amber); }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(28 25 23 / 0.55); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer utilities {
+  /* نافذة تلتصق بأسفل الشاشة على الجوال وتتوسط على ما هو أكبر */
+  .sheet { width: 100%; max-width: 100%; max-height: 92dvh; margin-block: auto 0; border-radius: 16px 16px 0 0; }
+  @media (min-width: 640px) { .sheet { width: 32rem; max-height: 88dvh; margin: auto; border-radius: 16px; } }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(-6px); } }
+  .arrive { animation: arrive 0.25s ease-out; }
+  @keyframes late { 50% { border-color: transparent; } }
+  .late { animation: late 1.6s step-end infinite; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
